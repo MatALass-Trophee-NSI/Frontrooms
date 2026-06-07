@@ -1,0 +1,340 @@
+/*#Projet : [Frontrooms]
+#Auteurs : [Alexandre Blacharz , Anas El Adarissi , Robin Sanders , Lénael Lapeine]*/
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+ 
+body {
+    font-family: 'Courier New', monospace;
+    background-image: url('/images/level0.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    color: #2a2a2a;
+    overflow: hidden;
+    position: relative;
+    height: 100vh;
+}
+ 
+/* =============================================
+   CONTAINER
+   ============================================= */
+.container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    padding: 20px;
+    position: relative;
+}
+ 
+/* =============================================
+   TERMINAL
+   ============================================= */
+.terminal {
+    max-width: 580px;
+    width: 100%;
+    background: rgba(0, 0, 0, 0.82);
+    border-left: 2px solid #c8a84a;
+    padding: 1.8rem 2rem;
+    box-shadow:
+        -4px 0 30px rgba(200, 168, 74, 0.08),
+        0 0 60px rgba(0, 0, 0, 0.8);
+}
+ 
+.terminal-header {
+    font-size: 0.62rem;
+    letter-spacing: 0.35rem;
+    color: #c8a84a;
+    text-transform: uppercase;
+    margin-bottom: 1.4rem;
+    opacity: 0.6;
+}
+ 
+.terminal-body {
+    font-size: 0.92rem;
+    color: #a89e72;
+    line-height: 2;
+    white-space: pre-wrap;
+    min-height: 180px;
+}
+ 
+.cursor {
+    display: inline-block;
+    color: #e8dc9e;
+    animation: blink-cursor 1s steps(1) infinite;
+    font-size: 0.85rem;
+    vertical-align: baseline;
+    margin-left: 1px;
+}
+ 
+@keyframes blink-cursor {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0; }
+}
+ 
+/* =============================================
+   FOOTER — bouton caché jusqu'à la fin
+   ============================================= */
+.terminal-footer {
+    margin-top: 1.8rem;
+    border-top: 1px solid #1a1a0e;
+    padding-top: 1.4rem;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 1s ease, transform 1s ease;
+    pointer-events: none;
+}
+ 
+.terminal-footer.visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: all;
+}
+ 
+.terminal-skip {
+    font-size: 0.55rem;
+    color: #c8a84a4b;
+    letter-spacing: 0.15rem;
+    margin-top: 0.6rem;
+    text-transform: uppercase;
+    opacity: 0;
+    transition: opacity 1s ease;
+    cursor: default;
+}
+/* =============================================
+   BOUTON
+   ============================================= */
+.bouton {
+    background: transparent;
+    color: #e8dc9e;
+    border: 1px solid #3a3a2a;
+    padding: 0.8rem 2rem;
+    font-family: 'Courier New', monospace;
+    font-size: 0.78rem;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.2rem;
+    transition: all 0.4s ease;
+}
+ 
+.bouton:hover {
+    border-color: #c8a84a;
+    color: #c8a84a;
+    box-shadow: 0 0 20px rgba(200, 168, 74, 0.1);
+}
+ 
+/* =============================================
+   VIDEO OVERLAY
+   ============================================= */
+#video-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at center, #1c1a0e 0%, #0f0e08 55%, #080807 100%);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+ 
+#video-overlay.active {
+    display: flex;
+}
+ 
+#video-overlay::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse at 10% 90%, rgba(195, 168, 42, 0.13) 0%, transparent 48%),
+        radial-gradient(ellipse at 88% 12%, rgba(170, 148, 35, 0.09) 0%, transparent 44%),
+        radial-gradient(ellipse at 50% 50%, rgba(210, 185, 55, 0.05) 0%, transparent 65%),
+        radial-gradient(ellipse at 28% 18%, rgba(225, 200, 70, 0.07) 0%, transparent 38%),
+        radial-gradient(ellipse at 72% 82%, rgba(145, 125, 22, 0.10) 0%, transparent 42%),
+        radial-gradient(ellipse at 60% 35%, rgba(180, 160, 45, 0.04) 0%, transparent 35%);
+    animation: brume 9s ease-in-out infinite alternate;
+    pointer-events: none;
+}
+ 
+#video-overlay::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.08'/%3E%3C/svg%3E");
+    background-size: 180px 180px;
+    opacity: 0.35;
+    pointer-events: none;
+    z-index: 1;
+    animation: flicker 0.12s steps(1) infinite;
+}
+ 
+@keyframes brume {
+    0%   { opacity: 0.6; transform: scale(1)    translateY(0px);  }
+    33%  { opacity: 0.8; transform: scale(1.03) translateY(-6px); }
+    66%  { opacity: 0.7; transform: scale(0.98) translateY(4px);  }
+    100% { opacity: 0.9; transform: scale(1.02) translateY(-3px); }
+}
+ 
+@keyframes flicker {
+    0%  { opacity: 0.30; } 10% { opacity: 0.38; } 20% { opacity: 0.29; }
+    30% { opacity: 0.36; } 40% { opacity: 0.31; } 50% { opacity: 0.40; }
+    60% { opacity: 0.28; } 70% { opacity: 0.35; } 80% { opacity: 0.33; }
+    90% { opacity: 0.37; } 100%{ opacity: 0.30; }
+}
+ 
+/* =============================================
+   TV
+   ============================================= */
+.tv {
+    position: relative;
+    z-index: 3;
+    width: 780px;
+    max-width: 88vw;
+    background: linear-gradient(145deg, #1c1c1c, #0a0a0a);
+    border-radius: 30px;
+    padding: 20px;
+    box-shadow:
+        0 0 0 4px #2a2a2a,
+        0 0 60px rgba(200, 170, 40, 0.05),
+        0 40px 80px rgba(0, 0, 0, 0.9);
+}
+ 
+.tv-screen {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #000;
+}
+ 
+.tv-screen::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0, 0, 0, 0.15) 2px,
+        rgba(0, 0, 0, 0.15) 4px
+    );
+    pointer-events: none;
+    z-index: 2;
+}
+ 
+.tv-screen::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 50%, rgba(0, 0, 0, 0.7) 100%);
+    pointer-events: none;
+    z-index: 3;
+}
+ 
+#intro-video {
+    width: 100%;
+    display: block;
+    filter: brightness(0.9) saturate(0.7) sepia(0.15);
+}
+
+.terminal-body {
+    position: relative;
+    min-height: 200px;  
+    padding-bottom: 30px;
+}
+
+/* =============================================
+   VIDEO INNER (wrapper TV + volume)
+   ============================================= */
+#video-inner {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Retire z-index sur .tv car géré par #video-inner */
+.tv { position: relative; z-index: unset; }
+
+/* =============================================
+   CONTRÔLE VOLUME
+   ============================================= */
+#volume-ctrl {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    max-width: 780px;
+    padding: 0 6px;
+}
+
+#vol-icon {
+    font-size: 0.75rem;
+    color: rgba(200, 168, 74, 0.7);
+    font-family: 'Courier New', monospace;
+    cursor: pointer;
+    width: 16px;
+    text-align: center;
+    user-select: none;
+    transition: color 0.2s;
+}
+#vol-icon:hover { color: rgba(200, 168, 74, 1); }
+
+#vol-slider {
+    flex: 1;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 3px;
+    background: rgba(200, 168, 74, 0.25);
+    outline: none;
+    border-radius: 2px;
+    cursor: pointer;
+}
+#vol-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 13px; height: 13px;
+    border-radius: 50%;
+    background: rgba(200, 168, 74, 0.85);
+    cursor: pointer;
+    transition: background 0.2s;
+}
+#vol-slider::-webkit-slider-thumb:hover { background: rgba(200, 168, 74, 1); }
+#vol-slider::-moz-range-thumb {
+    width: 13px; height: 13px;
+    border-radius: 50%;
+    background: rgba(200, 168, 74, 0.85);
+    border: none; cursor: pointer;
+}
+
+#vol-label {
+    font-size: 0.65rem;
+    color: rgba(200, 168, 74, 0.6);
+    font-family: 'Courier New', monospace;
+    letter-spacing: 0.05rem;
+    min-width: 2.5rem;
+    text-align: right;
+}
+
+#btn-skip-video {
+    font-family: 'Courier New', monospace;
+    font-size: 0.6rem;
+    color: rgba(200, 168, 74, 0.5);
+    background: transparent;
+    border: 1px solid rgba(200, 168, 74, 0.2);
+    padding: 3px 10px;
+    cursor: pointer;
+    letter-spacing: 0.1rem;
+    text-transform: uppercase;
+    transition: all 0.3s;
+    white-space: nowrap;
+}
+#btn-skip-video:hover {
+    color: rgba(200, 168, 74, 0.9);
+    border-color: rgba(200, 168, 74, 0.5);
+}

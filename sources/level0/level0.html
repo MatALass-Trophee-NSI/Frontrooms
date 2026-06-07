@@ -1,0 +1,282 @@
+<!--Projet : [Frontrooms]-->
+<!--#Auteurs : [Alexandre Blacharz , Anas El Adarissi , Robin Sanders , Lénael Lapeine-->
+
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Level 0 - The Backrooms</title>
+    <link rel="stylesheet" href="/level0/style0.css">
+</head>
+<body>
+
+    <!-- ===== TERMINAL ===== -->
+    <div class="container" id="accueil">
+        <div class="terminal">
+            <div class="terminal-header">NIVEAU_00 // BACKROOMS</div>
+            <div class="terminal-body">
+                <span id="terminal-text"></span><span class="cursor">█</span>
+            </div>
+            <div class="terminal-skip" id="terminal-skip">[ espace ]</div>
+            <div class="terminal-footer" id="terminal-footer">
+                <button class="bouton" id="btn-yeux">Comment êtes-vous arrivez ici ?</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== OVERLAY VIDEO ===== -->
+    <div id="video-overlay">
+        <div id="video-inner">
+            <div class="tv">
+                <div class="tv-screen">
+                    <video id="intro-video" src="/level0/Backroom_intro.mp4"></video>
+                </div>
+            </div>
+            <!-- Contrôle volume sous la TV -->
+            <div id="volume-ctrl">
+                <span id="vol-icon">▶</span>
+                <input type="range" id="vol-slider" min="0" max="1" step="0.01" value="0.2">
+                <span id="vol-label">20%</span>
+                <button id="btn-skip-video">passer →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== SON LETTRE ===== -->
+    <script>
+        const sfxLettre = new Audio('/sons/son_lettre.mp3');
+        sfxLettre.volume = 0.3;
+
+        const lignes = [
+            "Vous n'auriez pas dû être ici.",
+            "Personne ne choisit d'entrer. Vous avez glissé.",
+            "Les murs sont humides... Le bourdonnement est constant.",
+            "L'odeur de moquette mouillée vous suit partout.",
+            "Vous marchez depuis combien de temps déjà ?",
+            "Quelque chose marche aussi.",
+        ];
+
+        const el = document.getElementById('terminal-text');
+        const footer = document.getElementById('terminal-footer');
+        let ligneIndex = 0, charIndex = 0, texteComplet = '';
+        let typewriterFini = false;
+        let timeoutId = null;
+        const skip = document.getElementById('terminal-skip');
+
+        function typeChar() {
+            if (typewriterFini) return;
+            if (ligneIndex >= lignes.length) {
+                typewriterFini = true;
+                skip.style.opacity = '0';
+                setTimeout(() => footer.classList.add('visible'), 600);
+                return;
+            }
+            const ligne = lignes[ligneIndex];
+            if (charIndex < ligne.length) {
+                texteComplet += ligne[charIndex];
+                el.textContent = texteComplet;
+                if (ligne[charIndex] !== ' ') {
+                    const clone = sfxLettre.cloneNode();
+                    clone.volume = 0.2;
+                    clone.play().catch(() => {});
+                }
+                charIndex++;
+                const char = ligne[charIndex - 1];
+                const lastThree = ligne.slice(charIndex - 3, charIndex);
+                const delay =
+                    lastThree === '...' ? 1000 :
+                    (char === '.' || char === '?') ? 500 : 50;
+                timeoutId = setTimeout(typeChar, delay);
+            } else {
+                texteComplet += '\n'; el.textContent = texteComplet;
+                ligneIndex++; charIndex = 0;
+                timeoutId = setTimeout(typeChar, 500);
+            }
+        }
+
+        function finirTypewriter() {
+            if (typewriterFini) return;
+            typewriterFini = true;
+
+            if (timeoutId) { 
+                clearTimeout(timeoutId); 
+                timeoutId = null; 
+            }
+
+            el.textContent = lignes.join('\n');
+
+            skip.style.opacity = '0';
+            setTimeout(() => footer.classList.add('visible'), 600);
+        }
+        document.addEventListener('keydown', e => {
+            if (e.code === 'Space' && !typewriterFini) {
+                e.preventDefault();
+                finirTypewriter();
+            }
+        });
+
+        setTimeout(() => {
+            skip.style.opacity = '1';
+            typeChar();
+        }, 800);
+    </script>
+
+    <!-- ===== AUDIO AMBIANCE ===== -->
+    <script>
+        const musiqueA = new Audio('/sons/Lumieres.mp3');
+        const musiqueB = new Audio('/sons/Lumieres.mp3');
+
+        const volumeMax = 0.2;
+        const crossfadeDuration = 1; // secondes
+        let actif = musiqueA;
+        let suivant = musiqueB;
+        let enTransition = false;
+
+        // setup
+        musiqueA.volume = 0;
+        musiqueB.volume = 0;
+        musiqueA.currentTime = 2;
+
+        // === START AUDIO (fade in) ===
+        function startAudio() {
+            musiqueA.muted = true;
+            musiqueA.play().then(() => {
+                setTimeout(() => {
+                    musiqueA.muted = false;
+                    let vol = 0;
+                    const fadeIn = setInterval(() => {
+                        vol = Math.min(volumeMax, vol + 0.01);
+                        actif.volume = vol;
+                        if (vol >= volumeMax) clearInterval(fadeIn);
+                    }, 80);
+                }, 200);
+            }).catch(()=>{});
+        }
+
+        document.addEventListener('mousemove', startAudio, { once: true });
+        document.addEventListener('keydown', startAudio, { once: true });
+
+        // === LOOP AUDIO INFINI AVEC CROSSFADE ===
+        function lancerBoucle() {
+            const loop = () => {
+                if (enTransition) return;
+                if (!actif.duration) {
+                    requestAnimationFrame(loop);
+                    return;
+                }
+                const reste = actif.duration - actif.currentTime;
+                if (reste <= crossfadeDuration) {
+                    enTransition = true;
+                    suivant.currentTime = 2;
+                    suivant.volume = 0;
+                    suivant.play().catch(()=>{});
+                    let start = null;
+                    function fade(timestamp) {
+                        if (!start) start = timestamp;
+                        const t = (timestamp - start) / 1000;
+                        const ratio = Math.min(1, t / crossfadeDuration);
+                        actif.volume = volumeMax * (1 - ratio);
+                        suivant.volume = volumeMax * ratio;
+                        if (ratio < 1) {
+                            requestAnimationFrame(fade);
+                        } else {
+                            actif.pause();
+                            actif.currentTime = 2;
+                            [actif, suivant] = [suivant, actif];
+                            enTransition = false;
+                            requestAnimationFrame(loop);
+                        }
+                    }
+                    requestAnimationFrame(fade);
+                } else {
+                    requestAnimationFrame(loop);
+                }
+            };
+            requestAnimationFrame(loop);
+        }
+
+        musiqueA.addEventListener('loadedmetadata', lancerBoucle);
+
+        // === STOP AUDIO FLUIDE (fade out) ===
+        function stopAudio(callback) {
+            let vol = actif.volume;
+            const fadeOut = setInterval(() => {
+                vol -= 0.01;
+                if (vol <= 0) {
+                    vol = 0;
+                    actif.volume = 0;
+                    actif.pause();
+                    clearInterval(fadeOut);
+                    if (callback) callback();
+                } else {
+                    actif.volume = vol;
+                }
+            }, 50);
+        }
+
+        // === BOUTON LANCE VIDEO AVEC FADE OUT AUDIO ===
+        document.getElementById('btn-yeux').addEventListener('click', function () {
+            stopAudio(() => {
+                document.getElementById('accueil').style.display = 'none';
+                const overlay = document.getElementById('video-overlay');
+                const video   = document.getElementById('intro-video');
+                const slider  = document.getElementById('vol-slider');
+                const label   = document.getElementById('vol-label');
+                const icon    = document.getElementById('vol-icon');
+
+                overlay.classList.add('active');
+                video.play();
+                video.volume = 0.2;
+
+                video.addEventListener('ended', () => {
+                    const fade = document.createElement('div');
+                    fade.style.cssText = `
+                        position: fixed; inset: 0; z-index: 99999;
+                        background: #0f0e08;
+                        opacity: 0;
+                        transition: opacity 1.8s ease;
+                        pointer-events: none;
+                    `;
+                    document.body.appendChild(fade);
+                    setTimeout(() => { fade.style.opacity = '1'; }, 50);
+                    setTimeout(() => { window.location.href = '/level0/level0.1.html'; }, 2000);
+                });
+
+                slider.addEventListener('input', () => {
+                    video.volume = slider.value;
+                    label.textContent = Math.round(slider.value * 100) + '%';
+                    icon.textContent = slider.value == 0 ? '✕' : '▶';
+                });
+
+                icon.addEventListener('click', () => {
+                    if (video.volume > 0) {
+                        slider._prev = slider.value;
+                        video.volume = 0; slider.value = 0;
+                        label.textContent = '0%'; icon.textContent = '✕';
+                    } else {
+                        const v = slider._prev || 1;
+                        video.volume = v; slider.value = v;
+                        label.textContent = Math.round(v * 100) + '%'; icon.textContent = '▶';
+                    }
+                });
+
+                document.getElementById('btn-skip-video').addEventListener('click', () => {
+                    video.pause();
+                    const fade = document.createElement('div');
+                    fade.style.cssText = `
+                        position: fixed; inset: 0; z-index: 99999;
+                        background: #0f0e08; opacity: 0;
+                        transition: opacity 1.8s ease; pointer-events: none;
+                    `;
+                    document.body.appendChild(fade);
+                    setTimeout(() => { fade.style.opacity = '1'; }, 50);
+                    setTimeout(() => { window.location.href = '/level0/level0.1.html'; }, 2000);
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>

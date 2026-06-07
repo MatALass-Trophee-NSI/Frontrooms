@@ -1,0 +1,120 @@
+<!--Projet : [Frontrooms]-->
+<!--#Auteurs : [Alexandre Blacharz , Anas El Adarissi , Robin Sanders , Lénael Lapeine-->
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Level 3 - The Backrooms</title>
+    <link rel="stylesheet" href="/level3/style3.css">
+</head>
+<body class="level3">
+
+    <div class="container">
+        <h1 class="bug">LEVEL 3</h1>
+
+        <div class="message">
+            <span id="terminal-text"></span><span class="cursor">█</span>
+            <div class="terminal-skip" id="terminal-skip">[ espace ]</div>
+        </div>
+        <div id="ballon-footer">
+            <div id="ballon" onclick="eclater()"></div>
+        </div>
+    </div>
+
+    <script>
+        const sfxLettre = new Audio('/sons/son_lettre.mp3');
+        sfxLettre.volume = 0.3;
+
+        const lignes = [
+            "Tu es arrivé ici après le toboggan.",
+            "J'espère que la baignade était bien.",
+            "Car tu ne vas plus t'amuser.",
+            "Ici, personne ne souffle les bougies.",
+            "Mais quelqu'un a laissé un ballon.",
+            "Trouve-le.",
+        ];
+
+        const el = document.getElementById('terminal-text');
+        const footer = document.getElementById('terminal-footer');
+        const skip = document.getElementById('terminal-skip');
+        let ligneIndex = 0, charIndex = 0, texteComplet = '';
+        let typewriterFini = false, timeoutId = null;
+
+        function finirTypewriter() {
+            if (typewriterFini) return;
+            typewriterFini = true;
+            if (timeoutId) { clearTimeout(timeoutId); timeoutId = null; }
+            el.textContent = lignes.join('\n');
+            skip.style.opacity = '0';
+            setTimeout(() => footer.classList.add('visible'), 600);
+        }
+
+        function typeChar() {
+            if (typewriterFini) return;
+            if (ligneIndex >= lignes.length) {
+                typewriterFini = true;
+                skip.style.opacity = '0';
+                setTimeout(() => footer.classList.add('visible'), 600);
+                return;
+            }
+            const ligne = lignes[ligneIndex];
+            if (charIndex < ligne.length) {
+                texteComplet += ligne[charIndex];
+                el.textContent = texteComplet;
+                if (ligne[charIndex] !== ' ') {
+                    const clone = sfxLettre.cloneNode();
+                    clone.volume = 0.2;
+                    clone.play().catch(() => {});
+                }
+                charIndex++;
+                const char = ligne[charIndex - 1];
+                const lastThree = ligne.slice(charIndex - 3, charIndex);
+                const delay = lastThree === '...' ? 1000 : (char === '.' || char === '?') ? 500 : 50;
+                timeoutId = setTimeout(typeChar, delay);
+            } else {
+                texteComplet += '\n'; el.textContent = texteComplet;
+                ligneIndex++; charIndex = 0;
+                timeoutId = setTimeout(typeChar, 500);
+            }
+        }
+        
+        document.addEventListener('keydown', e => {
+            if (e.code === 'Space' && !typewriterFini) {
+                e.preventDefault();
+                finirTypewriter();
+            }
+        });
+        
+        setTimeout(() => {
+            skip.style.opacity = '1';
+            typeChar();
+        }, 800);
+
+        function eclater() {
+            document.getElementById('ballon').style.display = 'none';
+            setTimeout(() => {
+                window.location.href = '/level3/level3_1.html';
+            }, 300);
+        }
+    </script>
+    <audio id="musique" loop>
+        <source src="/sons/Level_Fun.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+    const musique = document.getElementById('musique');
+
+    musique.volume = 0;
+    musique.play().catch(()=>{});
+
+    let vol = 0;
+    const fadeIn = setInterval(() => {
+        vol = Math.min(0.3, vol + 0.01);
+        musique.volume = vol;
+        if (vol >= 0.3) clearInterval(fadeIn);
+    }, 50);
+    </script>
+</body>
+</html>

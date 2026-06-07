@@ -1,0 +1,268 @@
+<!--Projet : [Frontrooms]-->
+<!--#Auteurs : [Alexandre Blacharz , Anas El Adarissi , Robin Sanders , Lénael Lapeine-->
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Level 4.2 - The Backrooms</title>
+    <link rel="stylesheet" href="/level4/style4.css">
+    <style>
+        body {
+            animation: fade-in-page 0.8s ease forwards;
+            background-image: url('/images/level4_2.jpg');
+            background-size: cover; background-position: center;
+        }
+        #layout { display:flex; align-items:flex-start; gap:2.5rem; max-width:900px; width:100%; }
+        #col-left { flex:1; min-width:0; }
+        #col-right { flex-shrink:0; width:400px; }
+
+        #panel {
+            background: rgba(4,6,8,0.96);
+            border: 1px solid #1a2830;
+            padding: 1.3rem 1.5rem;
+        }
+        #panel-label {
+            font-size:0.52rem; letter-spacing:0.2rem;
+            color:#3a6070; text-transform:uppercase; margin-bottom:1rem;
+        }
+
+        /* Note trouvée */
+        #note {
+            background:#010305;
+            border:1px solid #0a1820;
+            padding:1rem 1.2rem;
+            margin-bottom:1rem;
+            font-family:'Courier New',monospace;
+        }
+        #note-header {
+            font-size:0.46rem; color:#3a6070;
+            letter-spacing:0.15rem; text-transform:uppercase;
+            margin-bottom:0.8rem; border-bottom:1px solid #0d1e28;
+            padding-bottom:0.5rem;
+        }
+        #note-body {
+            font-size:0.72rem; color:#6a8a82;
+            line-height:2.2;
+        }
+        #note-body span.k { color:#c8a96e; font-weight:bold; }
+        #note-body span.d { color:#4a6a6e; }
+
+        /* Grille de décodage */
+        #decoder {
+            background:#010305; border:1px solid #0a1820;
+            padding:0.9rem; margin-bottom:0.9rem;
+        }
+        #decoder-label {
+            font-size:0.48rem; letter-spacing:0.15rem;
+            color:#3a6070; text-transform:uppercase; margin-bottom:0.7rem;
+        }
+        #alphabet {
+            display:grid;
+            grid-template-columns: repeat(9, 1fr);
+            gap:4px;
+            margin-bottom:0.6rem;
+        }
+        .alpha-cell {
+            background:#020508;
+            border:1px solid #0d1e28;
+            padding:4px 2px;
+            text-align:center;
+            font-family:'Courier New',monospace;
+        }
+        .alpha-letter {
+            font-size:0.52rem; color:#3a6070;
+            display:block; line-height:1.4;
+        }
+        .alpha-num {
+            font-size:0.6rem; color:#5a7a6e;
+            display:block; line-height:1.4;
+        }
+
+        /* Message à décoder */
+        #encoded {
+            background:#020508; border:1px solid #060e14;
+            padding:0.6rem 0.8rem;
+            font-family:'Courier New',monospace;
+            font-size:0.78rem; color:#c8a96e;
+            letter-spacing:0.2rem; line-height:2;
+            margin-bottom:0.5rem;
+        }
+        #encoded-hint {
+            font-size:0.5rem; color:#3a6070;
+            letter-spacing:0.1rem;
+        }
+
+        /* Saisie */
+        #saisie-row { display:flex; gap:6px; align-items:center; margin-top:0.8rem; }
+        .digit-input {
+            width:46px; height:54px;
+            background:#010305; border:2px solid #0a1820;
+            font-family:'Courier New',monospace;
+            font-size:1.5rem; color:#c8a96e;
+            text-align:center; outline:none;
+            transition:border-color 0.2s;
+            -moz-appearance:textfield;
+        }
+        .digit-input::-webkit-outer-spin-button,
+        .digit-input::-webkit-inner-spin-button { -webkit-appearance:none; }
+        .digit-input:focus { border-color:#c8a96e55; }
+        .digit-sep { color:#3a6070; font-size:0.5rem; }
+
+        #flag-input {
+            background:#080c0e; color:#a0a0a0;
+            border:3px solid #1a2830; padding:0.7rem 1.4rem;
+            font-family:'Courier New',monospace;
+            font-size:1.2rem; letter-spacing:0.2rem;
+            margin-bottom:1rem; outline:none; width:200px; text-align:center;
+        }
+        #flag-input:focus { border-color:#c8a96e; }
+    </style>
+</head>
+<body>
+    <a class="retour-lien" href="/level4?back=1">⊟ Retour</a>
+    <div class="container">
+        <div id="layout">
+
+            <div id="col-left">
+                <div class="message" style="max-width:340px;">
+                    <p>Une note a été glissée sous la porte.</p>
+                    <p>Le message est codé.</p>
+                    <p><em>Chaque lettre correspond à un chiffre.</em></p>
+                    <p style="font-size:0.76rem;color:#4a5a44;margin-top:0.5rem;line-height:2;">
+                        Utilisez la table de correspondance.<br>
+                        Décodez les 4 lettres.<br>
+                        <strong style="color:#6a8a72;">Le résultat est le code du cadenas.</strong>
+                    </p>
+                </div>
+                <input type="text" id="flag-input" placeholder="· · · ·" maxlength="4" readonly>
+                <br><br>
+                <button class="bouton" id="valider" disabled>Valider</button>
+                <p id="message" style="margin-top:1rem; font-family:'Courier New',monospace; font-size:0.8rem;"></p>
+            </div>
+
+            <div id="col-right">
+                <div id="panel">
+                    <p id="panel-label">NOTE TROUVÉE — MAISON — 07.03.1991</p>
+
+                    <!-- La note -->
+                    <div id="note">
+                        <div id="note-header">// MESSAGE — CHIFFREMENT SIMPLE</div>
+                        <div id="note-body">
+                            <span class="d">La séquence est :</span><br>
+                            <span class="k">&nbsp;&nbsp;W &nbsp;· &nbsp;C &nbsp;· &nbsp;A &nbsp;· &nbsp;H</span><br><br>
+                            <span class="d">Chaque lettre = position dans l'alphabet.</span><br>
+                            <span class="d">A=1, B=2, C=3 ... Z=26</span><br><br>
+                            <span class="d">Prenez le chiffre des unités seulement.</span>
+                        </div>
+                    </div>
+
+                    <!-- Table alphabet -->
+                    <div id="decoder">
+                        <p id="decoder-label">// TABLE A→Z = 1→26 (chiffre des unités)</p>
+                        <div id="alphabet"></div>
+                        <div id="encoded">W &nbsp;· &nbsp;C &nbsp;· &nbsp;A &nbsp;· &nbsp;H</div>
+                        <div id="encoded-hint">→ décodez chaque lettre, prenez le chiffre des unités</div>
+
+                        <div id="saisie-row">
+                            <input class="digit-input" id="d0" type="number" min="0" max="9" placeholder="·">
+                            <span class="digit-sep">·</span>
+                            <input class="digit-input" id="d1" type="number" min="0" max="9" placeholder="·">
+                            <span class="digit-sep">·</span>
+                            <input class="digit-input" id="d2" type="number" min="0" max="9" placeholder="·">
+                            <span class="digit-sep">·</span>
+                            <input class="digit-input" id="d3" type="number" min="0" max="9" placeholder="·">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+/*
+    W = 23 → unités = 3
+    C =  3 → unités = 3  (non, trop facile, on varie)
+
+    Recalcul :
+    W = 23 → unités = 3
+    C =  3 → unités = 3
+    A =  1 → unités = 1
+    H =  8 → unités = 8
+
+    Code = 3318 — hmm C et W donnent tous les deux 3, c'est logique mais potentiellement confusant.
+    On garde : W(23→3), C(3→3), A(1→1), H(8→8) = "3318"
+
+    Mais on change pour rendre plus intéressant et moins évident :
+    W = 23 → 3
+    C =  3 → 3  
+    A =  1 → 1
+    H =  8 → 8
+    Code : 3318
+*/
+
+// Build alphabet table
+const alphaEl = document.getElementById('alphabet');
+for(let i=1; i<=26; i++){
+    const letter = String.fromCharCode(64+i);
+    const cell = document.createElement('div');
+    cell.className = 'alpha-cell';
+    cell.innerHTML = `<span class="alpha-letter">${letter}</span><span class="alpha-num">${i}</span>`;
+    alphaEl.appendChild(cell);
+}
+
+// Saisie
+const inputs = Array.from(document.querySelectorAll('.digit-input'));
+inputs.forEach((inp, i)=>{
+    inp.addEventListener('input', function(){
+        this.value = this.value.replace(/[^0-9]/g,'').slice(-1);
+        if(this.value && i < inputs.length-1) inputs[i+1].focus();
+        checkCode();
+    });
+    inp.addEventListener('keydown', function(e){
+        if(e.key==='Backspace' && !this.value && i > 0){
+            inputs[i-1].focus();
+            inputs[i-1].value='';
+            checkCode();
+        }
+    });
+});
+
+function checkCode(){
+    const vals = inputs.map(i=>i.value);
+    if(vals.some(v=>v==='')){
+        document.getElementById('flag-input').value='';
+        document.getElementById('valider').disabled=true;
+        return;
+    }
+    const code = vals.join('');
+    document.getElementById('flag-input').value = code;
+    document.getElementById('valider').disabled = false;
+}
+
+document.getElementById('valider').addEventListener('click', async ()=>{
+    const val = document.getElementById('flag-input').value.trim();
+    const msg = document.getElementById('message');
+    const rep = await fetch('/verifier/42',{
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({flag:val})
+    });
+    const data = await rep.json();
+    if(data.succes){
+        msg.style.color='#5a9a6a'; msg.textContent='Code accepté.';
+        document.getElementById('valider').disabled=true;
+        setTimeout(()=>{ window.location.href='/level4?done=4.2'; },1800);
+    } else {
+        msg.style.color='#cc5555'; msg.textContent='Incorrect.';
+        inputs.forEach(i=>{ i.value=''; });
+        inputs[0].focus();
+        document.getElementById('flag-input').value='';
+        document.getElementById('valider').disabled=true;
+    }
+});
+
+inputs[0].focus();
+</script>
+</body>
+</html>

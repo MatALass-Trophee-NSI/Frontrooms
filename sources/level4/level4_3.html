@@ -1,0 +1,287 @@
+<!--Projet : [Frontrooms]-->
+<!--#Auteurs : [Alexandre Blacharz , Anas El Adarissi , Robin Sanders , Lénael Lapeine-->
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Level 4.3 - The Backrooms</title>
+    <link rel="stylesheet" href="/level4/style4.css">
+    <style>
+        body {
+            animation: fade-in-page 0.8s ease forwards;
+            background-image: url('/images/level4_6.jpg');
+            background-size: cover; background-position: center;
+        }
+        #layout { display:flex; align-items:flex-start; gap:2rem; max-width:900px; width:100%; }
+        #col-left  { flex:1; min-width:0; }
+        #col-right { flex-shrink:0; }
+
+        #morse-panel {
+            background:rgba(4,6,8,0.96); border:1px solid #1a2830;
+            padding:1.2rem 1.4rem; width:420px;
+        }
+        #morse-label {
+            font-size:0.54rem; letter-spacing:0.2rem;
+            color:#3a6070; text-transform:uppercase; margin-bottom:0.8rem;
+        }
+
+        /* Vue lampadaire */
+        #lamp-view {
+            width:100%; height:140px; background:#010305;
+            border:1px solid #0a1820; position:relative;
+            overflow:hidden; margin-bottom:0.8rem;
+        }
+        #lamp-img { width:100%; height:100%; object-fit:cover; filter:brightness(0.4) saturate(0.25); display:block; }
+        #lamp-glow {
+            position:absolute; inset:0; pointer-events:none;
+            opacity:0; transition:opacity 0.07s;
+            background:radial-gradient(ellipse 70% 55% at 38% 22%, rgba(210,150,20,0.95), rgba(200,130,10,0.4) 45%, transparent 70%);
+        }
+        #lamp-glow.on   { opacity:0.65; }
+        #lamp-glow.dash { opacity:1; }
+        #lamp-scan {
+            position:absolute; inset:0; pointer-events:none;
+            background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.1) 2px,rgba(0,0,0,0.1) 4px);
+        }
+
+        /* Contrôles */
+        #ctrl { display:flex; gap:8px; align-items:center; margin-bottom:0.8rem; }
+        .ctrl-btn {
+            background:#030608; color:#4a6a72; border:1px solid #0a1820;
+            padding:6px 16px; font-family:'Courier New',monospace; font-size:0.64rem;
+            cursor:pointer; letter-spacing:0.08rem; transition:all 0.25s;
+        }
+        .ctrl-btn:hover:not(:disabled) { color:#c8a96e; border-color:#c8a96e44; }
+        .ctrl-btn:disabled { opacity:0.3; cursor:default; }
+
+        
+
+        /* Compteur */
+        #rep-info {
+            font-size:0.52rem; color:#3a6070;
+            font-family:'Courier New',monospace;
+            letter-spacing:0.1rem; margin-bottom:0.6rem; min-height:1rem;
+        }
+
+        #morse-status {
+            font-size:0.62rem; color:#5a7a82;
+            font-family:'Courier New',monospace; min-height:1rem;
+        }
+        #morse-status.ok { color:#5a9a6a; }
+
+        #flag-input {
+            background:#080c0e; color:#a0a0a0;
+            border:3px solid #1a2830; padding:0.7rem 1.4rem;
+            font-family:'Courier New',monospace;
+            font-size:1.2rem; letter-spacing:0.25rem;
+            margin-bottom:1rem; outline:none; width:200px; text-align:center;
+        }
+        #flag-input:focus { border-color:#c8a96e; }
+
+        /* Table morse — bien visible */
+        #morse-table {
+            background:rgba(4,6,8,0.92);
+            border-left:2px solid #c8a96e55;
+            padding:1rem 1.2rem;
+            margin-bottom:1.2rem;
+            max-width:340px;
+        }
+        .mt-label {
+            font-size:0.5rem; letter-spacing:0.18rem;
+            color:#c8a96e99; text-transform:uppercase; margin-bottom:0.7rem;
+        }
+        .mt-grid {
+            display:grid; grid-template-columns:1fr 1fr;
+            gap:3px 1.5rem;
+        }
+        .mt-row {
+            display:flex; align-items:center; gap:0.8rem;
+            padding:4px 0; border-bottom:1px solid #0d1e28;
+        }
+        .mt-ch {
+            font-size:1rem; color:#c8a96e;
+            font-family:'Courier New',monospace;
+            font-weight:bold; width:16px;
+        }
+        .mt-code {
+            font-size:0.78rem; color:#6a9a7a;
+            font-family:'Courier New',monospace;
+            letter-spacing:0.15rem;
+        }
+    </style>
+</head>
+<body>
+    <a class="retour-lien" href="/level4?back=1">⊟ Retour</a>
+    <div class="container">
+        <div id="layout">
+
+            <div id="col-left">
+                <div class="message" style="max-width:340px;">
+                    <p>Le lampadaire clignote de façon irrégulière.</p>
+                    <p><em>Trop irrégulière pour être un hasard.</em></p>
+                    <p style="font-size:0.76rem;color:#4a5a44;margin-top:0.5rem;line-height:2;">
+                        · &nbsp;= flash court<br>
+                        — = flash long<br>
+                        pause = nouvelle lettre
+                    </p>
+                </div>
+
+                <!-- Table morse -->
+                <div id="morse-table">
+                    <p class="mt-label">// TABLE MORSE — CHIFFRES</p>
+                    <div class="mt-grid">
+                        <div class="mt-row"><span class="mt-ch">0</span><span class="mt-code">— — — — —</span></div>
+                        <div class="mt-row"><span class="mt-ch">1</span><span class="mt-code">· — — — —</span></div>
+                        <div class="mt-row"><span class="mt-ch">2</span><span class="mt-code">· · — — —</span></div>
+                        <div class="mt-row"><span class="mt-ch">3</span><span class="mt-code">· · · — —</span></div>
+                        <div class="mt-row"><span class="mt-ch">4</span><span class="mt-code">· · · · —</span></div>
+                        <div class="mt-row"><span class="mt-ch">5</span><span class="mt-code">· · · · ·</span></div>
+                        <div class="mt-row"><span class="mt-ch">6</span><span class="mt-code">— · · · ·</span></div>
+                        <div class="mt-row"><span class="mt-ch">7</span><span class="mt-code">— — · · ·</span></div>
+                        <div class="mt-row"><span class="mt-ch">8</span><span class="mt-code">— — — · ·</span></div>
+                        <div class="mt-row"><span class="mt-ch">9</span><span class="mt-code">— — — — ·</span></div>
+                    </div>
+                </div>
+
+                <input type="text" id="flag-input" placeholder="_ _ _ _" maxlength="4" title="4 chiffres">
+                <br><br>
+                <button class="bouton" id="valider" disabled>Valider</button>
+                <p id="message" style="margin-top:1rem; font-family:'Courier New',monospace; font-size:0.8rem;"></p>
+            </div>
+
+            <div id="col-right">
+                <div id="morse-panel">
+                    <p id="morse-label">SIGNAL — LAMPADAIRE — RUE DES ÉRABLES</p>
+
+                    <div id="lamp-view">
+                        <img id="lamp-img" src="/images/level4_6.jpg" alt="">
+                        <div id="lamp-glow"></div>
+                        <div id="lamp-scan"></div>
+                    </div>
+
+                    <div id="ctrl">
+                        <button class="ctrl-btn" id="btn-play">▶ Analyser</button>
+                        <button class="ctrl-btn" id="btn-stop" disabled>■ Stop</button>
+                    </div>
+</div>
+
+                    <div id="rep-info"></div>
+                    <p id="morse-status">appuyez sur ▶ pour observer le signal</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+<script>
+// Message : "1974"
+// 1 = .----
+// 9 = ----.
+// 7 = --...
+// 4 = ....-
+
+const DOT  = 160;
+const DASH = 480;
+const IGAP = 160;   // entre symboles
+const LGAP = 520;   // entre lettres
+const MAX_LOOPS = 3;
+
+function buildMorse(str){
+    const T = {'0':'-----','1':'.----','2':'..---','3':'...--','4':'....-',
+               '5':'.....','6':'-....','7':'--...','8':'---..','9':'----.'};
+    const seq=[];
+    str.split('').forEach((ch,ci)=>{
+        const code=T[ch]||'';
+        code.split('').forEach((sym,si)=>{
+            seq.push({on:true, dur:sym==='.'?DOT:DASH, sym});
+            if(si<code.length-1) seq.push({on:false,dur:IGAP,type:'gap'});
+        });
+        if(ci<str.length-1) seq.push({on:false,dur:LGAP,type:'letter'});
+    });
+    return seq;
+}
+
+const SEQUENCE = buildMorse('1974');
+
+const pulses = [];
+const lamp   = document.getElementById('lamp-glow');
+const status = document.getElementById('morse-status');
+const repInfo= document.getElementById('rep-info');
+
+let playing=false, loopCount=0, timer=null;
+
+document.getElementById('btn-play').addEventListener('click', startPlay);
+document.getElementById('btn-stop').addEventListener('click', stopPlay);
+
+function startPlay(){
+    if(playing) return;
+    playing=true; loopCount=0;
+    document.getElementById('btn-play').disabled=true;
+    document.getElementById('btn-stop').disabled=false;
+    status.className=''; status.textContent='signal en cours...';
+    playLoop();
+}
+
+function playLoop(){
+    if(!playing) return;
+    if(loopCount>=MAX_LOOPS){ endPlay(); return; }
+    repInfo.textContent=`répétition ${loopCount+1} / ${MAX_LOOPS}`;
+    pulses.forEach(p=>p.classList.remove('active'));
+    let idx=0, pulseIdx=0;
+
+    function step(){
+        if(!playing||idx>=SEQUENCE.length){ loopCount++; timer=setTimeout(playLoop,800); return; }
+        const s=SEQUENCE[idx++];
+        if(s.on){
+            lamp.className=s.sym==='.'?'on':'dash';
+            if(pulseIdx<pulses.length) pulses[pulseIdx++].classList.add('active');
+        } else {
+            lamp.className='';
+        }
+        timer=setTimeout(step,s.dur);
+    }
+    step();
+}
+
+function endPlay(){
+    playing=false; lamp.className='';
+    document.getElementById('btn-play').disabled=false;
+    document.getElementById('btn-stop').disabled=true;
+    repInfo.textContent='';
+    status.className='ok'; status.textContent='signal terminé — décodez et entrez le code';
+}
+
+function stopPlay(){
+    playing=false; if(timer)clearTimeout(timer); lamp.className='';
+    document.getElementById('btn-play').disabled=false;
+    document.getElementById('btn-stop').disabled=true;
+    repInfo.textContent='';
+    pulses.forEach(p=>p.classList.remove('active'));
+    status.className=''; status.textContent='signal interrompu — relancez';
+}
+
+document.getElementById('flag-input').addEventListener('input',function(){
+    this.value=this.value.replace(/\D/g,'').slice(0,4);
+    document.getElementById('valider').disabled=this.value.length===0;
+});
+
+document.getElementById('valider').addEventListener('click',async()=>{
+    const val=document.getElementById('flag-input').value.trim();
+    const msg=document.getElementById('message');
+    const rep=await fetch('/verifier/43',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({flag:val})});
+    const data=await rep.json();
+    if(data.succes){
+        msg.style.color='#5a9a6a'; msg.textContent='Signal décodé. Code noté.';
+        document.getElementById('valider').disabled=true;
+        setTimeout(()=>{window.location.href='/level4?done=4.3';},1800);
+    } else {
+        msg.style.color='#cc5555'; msg.textContent='Incorrect.';
+        document.getElementById('flag-input').value='';
+        document.getElementById('valider').disabled=true;
+    }
+});
+</script>
+</body>
+</html>

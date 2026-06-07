@@ -1,0 +1,358 @@
+/*#Projet : [Frontrooms]
+#Auteurs : [Alexandre Blacharz , Anas El Adarissi , Robin Sanders , Lénael Lapeine]*/
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Courier New', monospace;
+    color: #d4a0a0;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+/* ── Fond différent selon la page ── */
+body.level3 {
+    background-image: url('/images/level3/PartyRooms1.webp');
+    background-size: cover;
+    background-position: center;
+}
+
+body.level3_2 {
+    background-image: url('/images/level3/arcade.jpg');
+    background-size: cover;
+    background-position: center;
+}
+
+body.level3_3 {
+    background-image: url('/images/level3/mangeur.jpg');
+    background-size: cover;
+    background-position: center;
+}
+
+.sequence-affichee {
+    font-size: 2.5rem;
+    letter-spacing: 0.5rem;
+    min-height: 3rem;
+    color: #ff4444;
+}
+
+.fleches {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.ligne-fleches {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.fleche {
+    width: 70px;
+    height: 70px;
+    font-size: 1.8rem;
+    background-color: #1a0a0a;
+    border: 2px solid #4a1a1a;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.fleche:hover {
+    border-color: #ff4444;
+    box-shadow: 0 0 10px rgba(255, 68, 68, 0.4);
+    transform: scale(1.1);
+}
+
+/* ── Commun ── */
+.container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    height: 100vh;
+    padding: 20px;
+    gap: 1.5rem;
+    padding-top: 200px;
+}
+
+.bug {
+    font-size: 3rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.2rem;
+    margin-bottom: 2rem;
+    color: #d4a0a0;
+    text-shadow: 3px 3px 0px rgba(150, 0, 0, 0.4);
+}
+
+.message {
+    background-color: rgba(20, 5, 5, 0.9);
+    color: #d4a0a0;
+    padding: 2rem;
+    border: 3px solid #4a1a1a;
+    max-width: 600px;
+    text-align: center;
+    box-shadow: 0 0 30px rgba(150, 0, 0, 0.3);
+    margin-bottom: 2rem;
+
+    position: relative; 
+    min-width: 200px; 
+}
+
+.message p {
+    line-height: 1.6;
+    margin-bottom: 1rem;
+}
+
+.alert {
+    color: #ff4444;
+    font-weight: bold;
+    animation: blink 1.5s infinite;
+}
+
+@keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+}
+
+/* ── Ballon invisible ── */
+#ballon {
+    position: fixed;
+    top: 28%;
+    left: 96%;
+    width: 80px;
+    height: 80px;
+    cursor: pointer;
+    background: transparent;
+    border-radius: 50%;
+    /*border: 2px dashed red; */
+}
+
+/* ── Jeu de mémoire ── */
+.infos {
+    display: flex;
+    gap: 2rem;
+    font-size: 1.2rem;
+}
+
+.grille {
+    display: grid;
+    grid-template-columns: repeat(4, 80px);
+    gap: 10px;
+}
+
+.carte {
+    width: 80px;
+    height: 80px;
+    background-color: #1a0a0a;
+    border: 2px solid #4a1a1a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.carte:hover {
+    border-color: #ff4444;
+    box-shadow: 0 0 10px rgba(255, 68, 68, 0.4);
+}
+
+.carte.trouvee {
+    border-color: #00ff88;
+    background-color: #0a1a0a;
+    cursor: default;
+}
+
+#message {
+    font-size: 1.5rem;
+    letter-spacing: 0.2rem;
+    min-height: 2rem;
+}
+/* Curseur qui clignote */
+.cursor {
+    animation: blink 0.8s infinite;
+}
+
+/* Ballon caché au début, visible après le texte */
+#ballon-footer {
+    opacity: 0;
+    transition: opacity 0.5s;
+}
+
+#ballon-footer.visible {
+    opacity: 1;
+}
+
+body.level3_1 {
+    background-image: url('/images/level3/monstre3.jpg');
+    background-size: cover;
+    background-position: center;
+}
+
+#suite-footer {
+    opacity: 0;
+    transition: opacity 0.5s;
+}
+
+#suite-footer.visible {
+    opacity: 1;
+}
+body.level3_4 {
+    transition: transform 0.1s;
+    background-image: url('/images/level3/jouons.jpg');
+    background-size: cover;
+    background-position: center;    
+    cursor: default;
+}
+
+body.level3_4.jeu-actif {
+    cursor: url('/images/level3/curseur.png'), auto !important;
+}
+
+#hud {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 3rem;
+    font-family: 'Courier New', monospace;
+    font-size: 1.5rem;
+    color: #d4a0a0;
+    z-index: 10;
+}
+
+#zone-jeu {
+    position: fixed;
+    inset: 0;
+}
+#zone-jeu img {
+    position: absolute;
+    width: auto; 
+    animation: respirer 1s ease-in-out infinite;
+    cursor: url('/images/level3/viseur.png'), auto !important;
+    z-index: 100;
+    background-color: transparent;
+    object-fit: contain;
+    transition: left 0.5s linear, top 0.5s linear;
+}
+
+.cible {
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    cursor: crosshair;
+    animation: pulse 0.5s infinite alternate;
+}
+
+.flash-tir {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(255, 255, 255, 0.192);
+    z-index: 9999;
+    pointer-events: none;
+    animation: flash-anim 0.1s ease-out forwards;
+}
+
+@keyframes flash-anim {
+    0% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+.recul-fond {
+    animation: recul-fond-anim 0.1s ease-out;
+}
+
+@keyframes recul-fond-anim {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.01); }
+    100% { transform: scale(1); }
+}
+#message {
+    position: fixed;
+    bottom: 30%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 1.5rem;
+    letter-spacing: 0.2rem;
+    font-family: 'Courier New', monospace;
+}
+
+body.level3_5 {
+    background-image: url('/images/level3/porte.png');
+    background-size: cover;
+    background-position: center;
+}
+
+#code-footer {
+    opacity: 0;
+    transition: opacity 0.5s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+}
+
+#code-footer.visible {
+    opacity: 1;
+}
+
+#code-input {
+    background-color: #0f1a20;
+    color: #d4a0a0;
+    border: 3px solid #4a1a1a;
+    padding: 1rem 2rem;
+    font-family: 'Courier New', monospace;
+    font-size: 2rem;
+    text-align: center;
+    width: 200px;
+    outline: none;
+    letter-spacing: 0.5rem;
+}
+.bouton {
+    background: rgba(20, 5, 5, 0.9) !important;
+    border-color: #4a1a1a !important;
+    color: #d4a0a0 !important;
+    border: 1px solid #3a3a2a;
+    padding: 0.8rem 2rem;
+    font-family: 'Courier New', monospace;
+    font-size: 0.78rem;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.2rem;
+    transition: all 0.4s ease;
+}
+
+.bouton:hover {
+    border-color: #ff4444 !important;
+    color: #ff4444 !important;
+    box-shadow: 0 0 20px rgba(255, 68, 68, 0.15) !important;
+}
+
+
+.terminal-skip {
+    position: absolute; 
+    bottom: 5px;
+    left: 10px; 
+    
+    font-size: 0.6rem;
+    color: rgba(212, 100, 100, 0.288);
+    letter-spacing: 0.1rem;
+    text-transform: uppercase;
+    opacity: 0;
+    transition: opacity 1.5s ease;
+    pointer-events: none;
+}
